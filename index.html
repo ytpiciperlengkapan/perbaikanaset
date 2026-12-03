@@ -13,6 +13,8 @@
 *{-webkit-tap-highlight-color:transparent}
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);padding-bottom:90px;-webkit-text-size-adjust:100%}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.warn{background:#b4232a;color:#fff;text-align:center;font-weight:600;font-size:.85rem;padding:10px 16px}
+.warn[hidden]{display:none}
 .hero{background:radial-gradient(900px 380px at 85% -20%,rgba(96,165,250,.55),transparent),linear-gradient(160deg,#0b1f44,var(--deep) 65%,var(--blue));color:#fff;padding:18px 0 96px}
 .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:34px}
 .logos{display:flex;align-items:center;gap:18px;background:#fff;border-radius:18px;padding:10px 20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -67,10 +69,11 @@ td{vertical-align:middle}
 .b{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:.75rem;font-weight:700}
 .b:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .b.baru{background:#fff3d1;color:#8a5a00}.b.proses{background:#e1ecff;color:#1749b5}.b.selesai{background:#dff5ea;color:#12724b}
-.tk{display:block;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.tk{display:block;position:relative;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s}
 .tk:hover{border-color:#9bbcf3}
-.tk input{position:absolute;opacity:0}
+.tk input{position:absolute;opacity:0;pointer-events:none}
 .tk:has(input:checked){border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(31,95,214,.12)}
+.tk:has(input:focus-visible){outline:3px solid var(--amber);outline-offset:2px}
 .tk b{font-size:.9rem}.tk small{color:var(--mut);display:block}
 .tk p{margin:6px 0 0;font-size:.88rem}
 .empty{text-align:center;color:var(--mut);padding:30px 10px}
@@ -86,6 +89,8 @@ td{vertical-align:middle}
 </style>
 </head>
 <body>
+
+<div class="warn" id="warn" hidden>Halaman ini tidak dibuka lewat URL web app Apps Script, sehingga kirim data tidak akan berfungsi. Buka alamat yang berakhiran /exec.</div>
 
 <header class="hero">
   <div class="container" style="max-width:900px">
@@ -127,7 +132,7 @@ td{vertical-align:middle}
         <select class="form-select" name="jenisPekerjaan" required><option>ME</option><option>Listrik</option><option>AC</option><option>Furniture</option><option>Perbaikan Umum</option></select></div>
       <div class="col-md-6"><label class="form-label">Material yang dibutuhkan</label><input type="text" class="form-control" name="material" placeholder="Opsional, misalnya lampu LED dan kabel"></div>
       <div class="col-12"><label class="form-label">Detail masalah</label><textarea class="form-control" name="detailMasalah" rows="3" placeholder="Jelaskan apa yang rusak atau ingin dikerjakan" required></textarea></div>
-      <div class="col-12"><label class="form-label">Foto dokumentasi</label><input type="file" class="form-control" id="fotoFile" accept="image/*"><div class="hint">Di ponsel, Anda dapat langsung memotret atau memilih dari galeri.</div></div>
+      <div class="col-12"><label class="form-label">Foto dokumentasi</label><input type="file" class="form-control" id="fotoFile" accept="image/*"><div class="hint">Di ponsel, Anda dapat langsung memotret atau memilih dari galeri. Foto dikecilkan otomatis agar cepat terkirim.</div></div>
     </div>
 
     <div class="step"><b>3</b>Tanda tangan pemohon</div>
@@ -136,7 +141,7 @@ td{vertical-align:middle}
 
     <button type="submit" class="btn-main mt-4" id="btnSubmit">Kirim laporan</button>
   </form>
-  <div class="text-center mt-4"><a href="https://wa.me/6281280007504" target="_blank" class="wa">💬 Hubungi admin pemeliharaan</a></div>
+  <div class="text-center mt-4"><a href="https://wa.me/6281280007504" target="_blank" rel="noopener" class="wa">💬 Hubungi admin pemeliharaan</a></div>
 </div></section>
 
 <!-- ADMIN -->
@@ -145,7 +150,7 @@ td{vertical-align:middle}
     <h4 class="fw-bold mb-1">Masuk sebagai admin</h4>
     <p class="hint mb-3">Masukkan kata sandi untuk melihat antrean tiket.</p>
     <input type="password" id="adminPass" class="form-control mb-3" placeholder="Kata sandi admin" onkeydown="if(event.key==='Enter')prosesLogin()">
-    <button class="btn-main" onclick="prosesLogin()">Masuk</button>
+    <button class="btn-main" id="btnLogin" onclick="prosesLogin()">Masuk</button>
   </div>
   <div id="dashboardSection" class="d-none">
     <div class="stats">
@@ -186,7 +191,7 @@ td{vertical-align:middle}
 <section id="view-feedback" class="view"><div class="sheet" style="max-width:560px;margin-inline:auto;margin-top:-66px">
   <form id="fbForm" onsubmit="kirimFeedback(event)">
     <label class="form-label">Nomor tiket</label>
-    <input type="text" class="form-control mb-4" id="ticket" readonly value="<?= typeof ticketFromUrl !== 'undefined' ? ticketFromUrl : '' ?>" placeholder="Buka tautan dari e-mail agar terisi otomatis">
+    <input type="text" class="form-control mb-4" id="ticket" readonly value="<?= ticketFromUrl ?>" placeholder="Buka tautan dari e-mail agar terisi otomatis">
     <label class="form-label d-block text-center">Seberapa puas Anda dengan layanan kami?</label>
     <div class="stars" id="stars" role="radiogroup" aria-label="Penilaian">
       <button type="button" data-v="1" aria-label="1 bintang">★</button><button type="button" data-v="2" aria-label="2 bintang">★</button><button type="button" data-v="3" aria-label="3 bintang">★</button><button type="button" data-v="4" aria-label="4 bintang">★</button><button type="button" data-v="5" aria-label="5 bintang">★</button>
@@ -203,16 +208,16 @@ td{vertical-align:middle}
 
 <!-- MODAL TUGASKAN -->
 <div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-  <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Tugaskan teknisi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Tugaskan teknisi</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
   <div class="modal-body">
     <input type="hidden" id="modalTicketId"><input type="hidden" id="modalEmail">
     <p class="hint mt-0">Tiket <b id="modalTktLabel"></b></p>
     <label class="form-label">Target penyelesaian</label><input type="date" id="modalTargetTanggal" class="form-control mb-3">
     <label class="form-label">Tingkat prioritas</label>
     <select id="modalPrioritas" class="form-select">
-      <option value="Rendah (selesai < 7 hari)">Rendah (&lt; 7 hari)</option>
-      <option value="Sedang (selesai < 3 hari)">Sedang (&lt; 3 hari)</option>
-      <option value="Tinggi (selesai < 24 jam)">Tinggi (&lt; 24 jam)</option>
+      <option value="Rendah (selesai &lt; 7 hari)">Rendah (&lt; 7 hari)</option>
+      <option value="Sedang (selesai &lt; 3 hari)">Sedang (&lt; 3 hari)</option>
+      <option value="Tinggi (selesai &lt; 24 jam)">Tinggi (&lt; 24 jam)</option>
     </select>
   </div>
   <div class="modal-footer border-0 pt-0"><button class="btn-soft" style="padding:12px 18px" data-bs-dismiss="modal">Batal</button><button class="btn-main green" style="width:auto;padding:12px 22px" id="btnAssign" onclick="simpanPenugasan()">Setujui dan kirim</button></div>
@@ -222,7 +227,7 @@ td{vertical-align:middle}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-const INITIAL_PAGE = "<?= typeof pageFromUrl !== 'undefined' ? pageFromUrl : '' ?>";
+const INITIAL_PAGE = "<?= pageFromUrl ?>";
 const ALIAS = {perbaikan:'pekerja',pekerja:'pekerja',admin:'admin',feedback:'feedback',lapor:'lapor'};
 const HERO = {
   lapor:['Laporkan kebutuhan perbaikan','Isi formulir singkat ini, tim pemeliharaan akan menindaklanjuti dan mengabari Anda melalui e-mail.'],
@@ -232,7 +237,9 @@ const HERO = {
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const todayStr = () => new Date().toISOString().split('T')[0];
+// Tanggal lokal (toISOString memakai UTC, sehingga di WIB dini hari bisa mundur sehari)
+const todayStr = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const NO_SERVER = typeof google === 'undefined' || !google.script || !google.script.run;
 let myModal, adminPassword = "", adminData = [], filter = "all", tTimer;
 
 function toast(msg, type){
@@ -251,8 +258,11 @@ function showView(name){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
+  if(NO_SERVER) $('warn').hidden=false;
   myModal=new bootstrap.Modal($('assignModal'));
   document.querySelector('#mainForm [name="tanggal"]').value=todayStr();
+  // Buang teks template mentah bila halaman tidak diproses Apps Script
+  if($('ticket').value.indexOf('<?')===0) $('ticket').value='';
   if(!$('ticket').value){const t=new URLSearchParams(location.search).get('ticket'); if(t)$('ticket').value=t;}
   document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>{
     filter=c.dataset.f; document.querySelectorAll('#chips .chip').forEach(x=>x.classList.toggle('on',x===c)); renderTabel();
@@ -262,11 +272,40 @@ document.addEventListener('DOMContentLoaded',()=>{
   showView($('ticket').value?'feedback':(ALIAS[INITIAL_PAGE]||'lapor'));
 });
 
+/* ---------- UTIL FOTO: kecilkan sebelum dikirim ---------- */
+function bacaFoto(file,cb){
+  if(!file){cb(null);return;}
+  const fr=new FileReader();
+  fr.onerror=()=>cb(null);
+  fr.onload=ev=>{
+    const raw={base64:ev.target.result.split(',')[1],type:file.type};
+    const img=new Image();
+    img.onerror=()=>cb(raw);
+    img.onload=()=>{
+      const s=Math.min(1,1600/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+      const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      cb({base64:c.toDataURL('image/jpeg',.82).split(',')[1],type:'image/jpeg'});
+    };
+    img.src=ev.target.result;
+  };
+  fr.readAsDataURL(file);
+}
+function pastikanServer(btn,label){
+  if(!NO_SERVER) return true;
+  toast('Buka halaman lewat URL web app Apps Script (/exec).','err');
+  if(btn){btn.disabled=false;btn.textContent=label;}
+  return false;
+}
+
 /* ---------- LAPOR ---------- */
-const canvas=$('signature-pad'); let pad;
+const canvas=$('signature-pad'); let pad, lastW=0;
 function initCanvas(){
+  const w=canvas.offsetWidth;
+  if(pad && w===lastW) return;           // jangan hapus tanda tangan bila ukuran tidak berubah
+  lastW=w;
   const r=Math.max(window.devicePixelRatio||1,1);
-  canvas.width=canvas.offsetWidth*r; canvas.height=canvas.offsetHeight*r; canvas.getContext('2d').scale(r,r);
+  canvas.width=w*r; canvas.height=canvas.offsetHeight*r; canvas.getContext('2d').scale(r,r);
   if(pad)pad.clear(); else pad=new SignaturePad(canvas,{backgroundColor:'rgb(255,255,255)'});
 }
 function clearSignature(){ if(pad)pad.clear(); }
@@ -281,45 +320,49 @@ function handleFormSubmit(e){
   e.preventDefault();
   if(!pad||pad.isEmpty()){toast('Harap isi tanda tangan pemohon terlebih dahulu.','err');return;}
   const btn=$('btnSubmit'); btn.disabled=true; btn.textContent='Mengirim laporan…';
+  if(!pastikanServer(btn,'Kirim laporan')) return;
   const f=$('mainForm'), lok=f.lokasi.value;
-  const data={nama:f.nama.value,email:f.email.value,lokasi:lok,lokasiKeterangan:lok==='Lainnya'?f.lokasiKeterangan.value:'',
-    tanggal:f.tanggal.value,jenisPekerjaan:f.jenisPekerjaan.value,detailMasalah:f.detailMasalah.value,material:f.material.value||'-'};
-  const sig=pad.toDataURL(), file=$('fotoFile').files[0];
-  if(file){const r=new FileReader();r.onload=ev=>kirimLaporan(data,sig,{base64:ev.target.result.split(',')[1],type:file.type});r.readAsDataURL(file);}
-  else kirimLaporan(data,sig,null);
+  const data={nama:f.nama.value.trim(),email:f.email.value.trim(),lokasi:lok,lokasiKeterangan:lok==='Lainnya'?f.lokasiKeterangan.value.trim():'',
+    tanggal:f.tanggal.value,jenisPekerjaan:f.jenisPekerjaan.value,detailMasalah:f.detailMasalah.value.trim(),material:f.material.value.trim()||'-'};
+  const sig=pad.toDataURL();
+  bacaFoto($('fotoFile').files[0],file=>kirimLaporan(data,sig,file));
 }
 function kirimLaporan(data,sig,file){
   const btn=$('btnSubmit');
   google.script.run
    .withSuccessHandler(res=>{
-     if(res.success){
+     if(res&&res.success){
        const ok=$('laporOk'); ok.textContent='✔ '+res.message; ok.style.display='block';
        $('mainForm').reset(); pad.clear(); $('divLainnya').classList.add('d-none');
        document.querySelector('#mainForm [name="tanggal"]').value=todayStr();
        window.scrollTo({top:0,behavior:'smooth'}); toast('Laporan terkirim','good');
-     } else toast('Gagal mengirim: '+res.error,'err');
+     } else toast('Gagal mengirim: '+((res&&res.error)||'tidak diketahui'),'err');
      btn.disabled=false; btn.textContent='Kirim laporan';
    })
-   .withFailureHandler(err=>{toast('Kesalahan sistem: '+err,'err');btn.disabled=false;btn.textContent='Kirim laporan';})
+   .withFailureHandler(err=>{toast('Kesalahan sistem: '+(err&&err.message||err),'err');btn.disabled=false;btn.textContent='Kirim laporan';})
    .submitLaporan(data,sig,file);
 }
 
 /* ---------- ADMIN ---------- */
 function prosesLogin(){
+  if(NO_SERVER){toast('Buka halaman lewat URL web app Apps Script (/exec).','err');return;}
   const pass=adminPassword||$('adminPass').value;
+  if(!pass){toast('Masukkan kata sandi.','err');return;}
+  const b=$('btnLogin'); b.disabled=true;
   google.script.run.withSuccessHandler(res=>{
-    if(res.success){
+    b.disabled=false;
+    if(res&&res.success){
       adminPassword=pass; adminData=res.data||[];
       $('loginSection').classList.add('d-none'); $('dashboardSection').classList.remove('d-none'); renderTabel();
     } else {adminPassword=''; toast('Kata sandi salah.','err');}
-  }).withFailureHandler(err=>toast('Kesalahan: '+err,'err')).checkPassword('admin',pass);
+  }).withFailureHandler(err=>{b.disabled=false;adminPassword='';toast('Kesalahan: '+(err&&err.message||err),'err');}).checkPassword('admin',pass);
 }
 function keluarAdmin(){
   adminPassword=''; adminData=[]; $('adminPass').value='';
   $('dashboardSection').classList.add('d-none'); $('loginSection').classList.remove('d-none');
 }
 function statusOf(r){
-  const s=r[10];
+  const s=String(r[10]).trim();
   if(s==='Sedang Dikerjakan')return 'proses';
   if(s==='Telah Selesai'||s==='Feedback sudah diisi')return 'selesai';
   return 'baru';
@@ -339,11 +382,14 @@ function renderTabel(){
   }).join(''):`<tr><td colspan="7" class="empty">Tidak ada tiket yang cocok.</td></tr>`;
 }
 function bukaModalTugaskan(id,email){
-  $('modalTicketId').value=id; $('modalEmail').value=email; $('modalTktLabel').textContent=id; myModal.show();
+  $('modalTicketId').value=id; $('modalEmail').value=email; $('modalTktLabel').textContent=id;
+  const t=$('modalTargetTanggal'); t.min=todayStr(); t.value='';
+  myModal.show();
 }
 function simpanPenugasan(){
   const id=$('modalTicketId').value,email=$('modalEmail').value,tgl=$('modalTargetTanggal').value,pr=$('modalPrioritas').value;
   if(!tgl){toast('Harap isi tanggal target.','err');return;}
+  if(tgl<todayStr()){toast('Tanggal target tidak boleh sebelum hari ini.','err');return;}
   const b=$('btnAssign'); b.disabled=true;
   google.script.run
    .withSuccessHandler(res=>{
@@ -351,38 +397,40 @@ function simpanPenugasan(){
      if(res&&res.success){toast(res.message||'Status diperbarui.','good');myModal.hide();prosesLogin();}
      else toast('Gagal: '+((res&&res.error)||'database tidak diperbarui.'),'err');
    })
-   .withFailureHandler(err=>{b.disabled=false;toast('Kesalahan: '+err,'err');})
+   .withFailureHandler(err=>{b.disabled=false;toast('Kesalahan: '+(err&&err.message||err),'err');})
    .updateAdminStatus(adminPassword,id,'Sedang Dikerjakan',tgl,pr,email);
 }
 
 /* ---------- PEKERJA ---------- */
 function loadDaftarTiket(){
-  const box=$('tkList'); box.innerHTML='<div class="empty">Memuat tiket…</div>';
+  const box=$('tkList');
+  if(NO_SERVER){box.innerHTML='<div class="empty">Tiket tidak dapat dimuat di halaman ini.</div>';return;}
+  box.innerHTML='<div class="empty">Memuat tiket…</div>';
   google.script.run.withSuccessHandler(data=>{
     if(data&&data.length>1){
       box.innerHTML=data.slice(1).filter(r=>r[0]).map(r=>
         `<label class="tk"><input type="radio" name="tk" value="${esc(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[5])} · ${esc(r[3])}${r[11]&&r[11]!=='-'?' · target '+esc(r[11]):''}</small><p>${esc(String(r[6]).substring(0,110))}</p></label>`).join('');
     } else box.innerHTML='<div class="empty">Tidak ada penugasan aktif saat ini.</div>';
-  }).withFailureHandler(()=>box.innerHTML='<div class="empty">Gagal memuat tiket. Coba buka ulang.</div>').getPekerjaData();
+  }).withFailureHandler(()=>box.innerHTML='<div class="empty">Gagal memuat tiket. Muat ulang halaman.</div>').getPekerjaData();
 }
 function kirimLaporanTeknisi(e){
   e.preventDefault();
   const sel=document.querySelector('input[name="tk"]:checked');
   if(!sel){toast('Pilih tiket terlebih dahulu.','err');return;}
-  const tkt=sel.value,cat=$('catatanTeknis').value,file=$('fotoSelesai').files[0],btn=$('btnSubmitTech');
+  const tkt=sel.value,cat=$('catatanTeknis').value.trim(),btn=$('btnSubmitTech');
   btn.disabled=true; btn.textContent='Mengirim hasil pekerjaan…';
-  if(file){const r=new FileReader();r.onload=ev=>kirimPekerja(tkt,cat,{base64:ev.target.result.split(',')[1],type:file.type});r.readAsDataURL(file);}
-  else kirimPekerja(tkt,cat,null);
+  if(!pastikanServer(btn,'Kirim laporan penyelesaian')) return;
+  bacaFoto($('fotoSelesai').files[0],file=>kirimPekerja(tkt,cat,file));
 }
 function kirimPekerja(tkt,cat,file){
   const btn=$('btnSubmitTech');
   google.script.run
    .withSuccessHandler(res=>{
      if(res){toast('Laporan terkirim. Pemohon otomatis diberi tahu melalui e-mail.','good');$('techForm').reset();loadDaftarTiket();}
-     else toast('Gagal memperbarui database.','err');
+     else toast('Gagal memperbarui database. Tiket mungkin sudah selesai.','err');
      btn.disabled=false; btn.textContent='Kirim laporan penyelesaian';
    })
-   .withFailureHandler(err=>{toast('Kesalahan: '+err,'err');btn.disabled=false;btn.textContent='Kirim laporan penyelesaian';})
+   .withFailureHandler(err=>{toast('Kesalahan: '+(err&&err.message||err),'err');btn.disabled=false;btn.textContent='Kirim laporan penyelesaian';})
    .submitPerbaikanPekerja(tkt,cat,file);
 }
 
@@ -397,13 +445,14 @@ function kirimFeedback(e){
   const tkt=$('ticket').value,btn=$('btnSubmitFb');
   if(!tkt){toast('Nomor tiket tidak terdeteksi. Buka tautan dari e-mail.','err');return;}
   btn.disabled=true; btn.textContent='Mengirim…';
+  if(!pastikanServer(btn,'Kirim umpan balik')) return;
   google.script.run
    .withSuccessHandler(ok=>{
      if(ok){$('fbForm').style.display='none';$('thanks').style.display='block';}
      else{toast('Umpan balik tidak dapat disimpan. Tiket mungkin belum selesai atau sudah dinilai.','err');btn.disabled=false;btn.textContent='Kirim umpan balik';}
    })
-   .withFailureHandler(err=>{toast('Gagal mengirim: '+err,'err');btn.disabled=false;btn.textContent='Kirim umpan balik';})
-   .submitFeedback(tkt,String(rating),$('komentar').value);
+   .withFailureHandler(err=>{toast('Gagal mengirim: '+(err&&err.message||err),'err');btn.disabled=false;btn.textContent='Kirim umpan balik';})
+   .submitFeedback(tkt,String(rating),$('komentar').value.trim());
 }
 </script>
 </body>
