@@ -1,391 +1,410 @@
-// ==========================================
-// CONFIGURASI UTAMA SISTEM MAINTENANCE
-// ==========================================
-const SPREADSHEET_ID = "1BlGKjoT4Tw5jGuSw5kV0dCiNnzH__b2PVZmE07oyGzg";
-const CALENDAR_ID = "b4848f5fc4096c15e2e82dd58eb0f9530571572a8056671045f73d3a2cc18d09@group.calendar.google.com";
-const SHEET_NAME = "data";
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+<style>
+:root{--ink:#0b1f44;--blue:#1f5fd6;--deep:#0d3b9e;--sky:#e6efff;--line:#d9e3f5;--paper:#f4f7fc;--mut:#64748b;--green:#1e9e6a;--amber:#f5b83d}
+*{-webkit-tap-highlight-color:transparent}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--paper);color:var(--ink);padding-bottom:90px;-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.hero{background:radial-gradient(900px 380px at 85% -20%,rgba(96,165,250,.55),transparent),linear-gradient(160deg,#0b1f44,var(--deep) 65%,var(--blue));color:#fff;padding:18px 0 96px}
+.top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:34px}
+.logos{display:flex;align-items:center;gap:18px;background:#fff;border-radius:18px;padding:10px 20px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.logos img{height:56px;max-width:170px;object-fit:contain}
+@media(max-width:575px){.logos{gap:12px;padding:8px 14px}.logos img{height:46px;max-width:38vw}}
+.hero h1{font-size:clamp(1.6rem,4.5vw,2.3rem);font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.hero p{margin:0;color:#c9dbff;max-width:46ch}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:16px}
+.tab{border:0;background:transparent;color:#cfe0ff;font-weight:600;font-size:.85rem;padding:9px 14px;border-radius:12px;display:flex;align-items:center;gap:7px;cursor:pointer;transition:.2s}
+.tab svg{width:18px;height:18px;flex:none}
+.tab.active{background:#fff;color:var(--deep);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+@media(max-width:767px){
+ .tabs{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;background:#fff;box-shadow:0 10px 40px rgba(11,31,68,.3);border-radius:20px;justify-content:space-around;padding:6px}
+ .tab{flex-direction:column;gap:3px;font-size:.68rem;color:var(--mut);padding:8px 6px;flex:1}
+ .tab.active{background:var(--sky);box-shadow:none}
+}
+.sheet{background:#fff;border-radius:24px;box-shadow:0 24px 60px -24px rgba(11,31,68,.4);padding:28px;margin-top:-66px;position:relative}
+@media(max-width:575px){.sheet{padding:20px 16px;border-radius:20px}}
+.view{display:none}.view.active{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.active{animation:none}*{transition:none!important}}
+.step{display:flex;align-items:center;gap:10px;font-weight:800;margin:28px 0 14px}
+.step:first-child{margin-top:0}
+.step b{width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.8rem}
+.form-label{font-weight:600;font-size:.85rem;margin-bottom:6px}
+.form-control,.form-select{border-radius:12px;border:1.5px solid var(--line);padding:12px 14px;background:#fbfdff;font-size:.95rem}
+.form-control:focus,.form-select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,95,214,.14)}
+textarea.form-control{resize:none}
+.hint{color:var(--mut);font-size:.78rem;margin-top:6px}
+.sig{border:2px dashed #aac6f7;border-radius:16px;background:#f7faff;padding:6px}
+#signature-pad{width:100%;height:190px;background:#fff;border-radius:12px;display:block;cursor:crosshair;touch-action:none}
+.btn-main{background:linear-gradient(135deg,var(--blue),var(--deep));color:#fff;border:0;border-radius:14px;padding:15px;font-weight:700;width:100%;transition:.2s}
+.btn-main:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 26px -8px rgba(31,95,214,.6);color:#fff}
+.btn-main.green{background:linear-gradient(135deg,#27b27a,#12724b)}
+.btn-main:disabled{opacity:.6}
+.btn-soft{background:var(--sky);color:var(--deep);border:0;border-radius:10px;font-weight:600;font-size:.82rem;padding:7px 12px}
+.wa{display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;border-radius:14px;padding:11px 20px;font-weight:600;font-size:.9rem}
+.wa:hover{background:#1ebe5d;color:#fff}
+.ok{background:#e6f7ef;border:1.5px solid #9edbbf;color:#0f5d3d;border-radius:16px;padding:14px 16px;margin-bottom:20px;font-weight:600;display:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--paper);border-radius:16px;padding:14px 16px}
+.stat strong{display:block;font-size:1.7rem;font-weight:800;line-height:1.1}
+.stat span{font-size:.8rem;color:var(--mut);font-weight:600}
+.stat.s1{border-left:5px solid var(--amber)}.stat.s2{border-left:5px solid var(--blue)}.stat.s3{border-left:5px solid var(--green)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font-size:.82rem;font-weight:600;color:var(--mut)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+table{font-size:.88rem}
+thead th{color:var(--mut);font-weight:700;font-size:.78rem;border-bottom:2px solid var(--line)!important;white-space:nowrap}
+td{vertical-align:middle}
+.b{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:.75rem;font-weight:700}
+.b:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.b.baru{background:#fff3d1;color:#8a5a00}.b.proses{background:#e1ecff;color:#1749b5}.b.selesai{background:#dff5ea;color:#12724b}
+.tk{display:block;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:.15s}
+.tk:hover{border-color:#9bbcf3}
+.tk input{position:absolute;opacity:0}
+.tk:has(input:checked){border-color:var(--blue);background:var(--sky);box-shadow:0 0 0 3px rgba(31,95,214,.12)}
+.tk b{font-size:.9rem}.tk small{color:var(--mut);display:block}
+.tk p{margin:6px 0 0;font-size:.88rem}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.stars{display:flex;gap:6px;justify-content:center;margin:6px 0 4px}
+.stars button{border:0;background:none;font-size:2.4rem;line-height:1;color:#d3dbea;transition:.15s;padding:0 2px}
+.stars button.on{color:var(--amber);transform:scale(1.08)}
+.rate-txt{text-align:center;font-weight:700;color:var(--deep);min-height:24px;margin-bottom:18px}
+.thanks{display:none;text-align:center;padding:30px 10px}
+.thanks .big{font-size:3.4rem}
+.toastx{position:fixed;top:16px;left:50%;transform:translate(-50%,-120px);z-index:2000;background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:600;font-size:.9rem;box-shadow:0 14px 40px rgba(0,0,0,.3);transition:.35s;max-width:92vw;text-align:center}
+.toastx.show{transform:translate(-50%,0)}.toastx.err{background:#b4232a}.toastx.good{background:#12724b}
+.modal-content{border:0;border-radius:22px}
+</style>
+</head>
+<body>
 
-// ID FOLDER PENYIMPANAN GOOGLE DRIVE
-const FOLDER_FOTO_ID = "16Sk7D6oEqSGzLEdswQVn7nVisYwQRb0f";           // Foto laporan awal
-const FOLDER_TTD_ID = "1LeBILmBgz-ogKKNaF1nD0UBYyQLfi7Sb";            // Tanda tangan pelapor
-const FOLDER_HASIL_PERBAIKAN_ID = "13HvB0XHcoKvf5Du2jONHYuFJUdwLjIbT"; // Foto hasil teknisi
-const FOLDER_SPK_PDF_ID = "1nv4CTzXoISEALT0RDUzneuqehaZXDUm1";        // Folder hasil SPK PDF
+<header class="hero">
+  <div class="container" style="max-width:900px">
+    <div class="top">
+      <div class="logos"><img src="<?= getLogoICI(); ?>" alt="Logo ICI"><img src="<?= getLogoYTP(); ?>" alt="Logo YTP"></div>
+      <nav class="tabs" aria-label="Menu utama">
+        <button class="tab" data-nav="lapor" onclick="showView('lapor')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Lapor</button>
+        <button class="tab" data-nav="admin" onclick="showView('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Admin</button>
+        <button class="tab" data-nav="pekerja" onclick="showView('pekerja')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.2-.6-.6-2.2z"/></svg>Pekerja</button>
+        <button class="tab" data-nav="feedback" onclick="showView('feedback')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Umpan Balik</button>
+      </nav>
+    </div>
+    <h1 id="heroTitle"></h1>
+    <p id="heroSub"></p>
+  </div>
+</header>
 
-// TEMPLATE
-const TEMPLATE_DOC_ID = "1qp5BJsNjcBOYL3PWoaU1CecnKtP7PTVcoMfnrgWVju8"; // Template SPK (Google Docs)
+<main class="container" style="max-width:900px">
 
-// STATUS
-const ST_BARU = "Laporan sudah diterima";
-const ST_PROSES = "Sedang Dikerjakan";
-const ST_SELESAI = "Telah Selesai";
-const ST_FEEDBACK = "Feedback sudah diisi";
+<!-- LAPOR -->
+<section id="view-lapor" class="view"><div class="sheet">
+  <div class="ok" id="laporOk" role="status"></div>
+  <form id="mainForm" onsubmit="handleFormSubmit(event)">
+    <div class="step"><b>1</b>Siapa yang melapor</div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Nama pemohon</label><input type="text" class="form-control" name="nama" placeholder="Nama lengkap" required></div>
+      <div class="col-md-6"><label class="form-label">E-mail (untuk pemberitahuan)</label><input type="email" class="form-control" name="email" placeholder="contoh@domain.com" required></div>
+    </div>
 
-/*
- KOLOM SHEET "data" (baris 1 = header):
-  1 No Tiket | 2 Nama | 3 Email | 4 Lokasi | 5 Tanggal | 6 Jenis | 7 Detail | 8 Material
-  9 Foto Laporan | 10 TTD | 11 Status | 12 Target Tanggal | 13 Prioritas
-  14 Catatan Teknisi | 15 Foto Hasil | 16 Rating
-  17 Komentar Feedback (BARU) | 18 Link SPK (BARU)
- -> tambahkan header kolom 17 dan 18 di sheet.
-*/
+    <div class="step"><b>2</b>Apa yang perlu dikerjakan</div>
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">Lokasi aset</label>
+        <select class="form-select" name="lokasi" id="lokasi" onchange="toggleLokasiLain(this.value)" required>
+          <option>Gereja ICI</option><option>IFGEN</option><option>Sekolah Jl. Banyo</option><option>Kantor/Sekolah Jl. Simponi 1</option><option>Asrama Simponi V</option><option value="Lainnya">Lokasi lainnya</option>
+        </select></div>
+      <div class="col-md-6"><label class="form-label">Tanggal laporan</label><input type="date" class="form-control" name="tanggal" required></div>
+      <div class="col-12 d-none" id="divLainnya"><label class="form-label">Sebutkan lokasinya</label><input type="text" class="form-control" name="lokasiKeterangan" id="lokasiKeterangan" placeholder="Lokasi spesifik"></div>
+      <div class="col-md-6"><label class="form-label">Jenis pekerjaan</label>
+        <select class="form-select" name="jenisPekerjaan" required><option>ME</option><option>Listrik</option><option>AC</option><option>Furniture</option><option>Perbaikan Umum</option></select></div>
+      <div class="col-md-6"><label class="form-label">Material yang dibutuhkan</label><input type="text" class="form-control" name="material" placeholder="Opsional, misalnya lampu LED dan kabel"></div>
+      <div class="col-12"><label class="form-label">Detail masalah</label><textarea class="form-control" name="detailMasalah" rows="3" placeholder="Jelaskan apa yang rusak atau ingin dikerjakan" required></textarea></div>
+      <div class="col-12"><label class="form-label">Foto dokumentasi</label><input type="file" class="form-control" id="fotoFile" accept="image/*"><div class="hint">Di ponsel, Anda dapat langsung memotret atau memilih dari galeri.</div></div>
+    </div>
 
-function getLogoICI() { return "https://lh3.googleusercontent.com/d/1m9u6QCIZcb6bsvnOekJWloelD1nkPXAZ"; }
-function getLogoYTP() { return "https://lh3.googleusercontent.com/d/1cnUAC2gMK1l54OrK1-DAua9EfsiBx9Ru"; }
+    <div class="step"><b>3</b>Tanda tangan pemohon</div>
+    <div class="sig"><canvas id="signature-pad"></canvas></div>
+    <button type="button" class="btn-soft mt-2" onclick="clearSignature()">Hapus tanda tangan</button>
 
-// ==========================================
-// 1. ROUTING WEB APP (satu template: Index)
-// ==========================================
-function doGet(e) {
-  const t = HtmlService.createTemplateFromFile('Index');
-  t.pageFromUrl = (e && e.parameter && e.parameter.p) || '';       // admin / perbaikan / feedback
-  t.ticketFromUrl = (e && e.parameter && e.parameter.ticket) || ''; // dari link email
-  return t.evaluate()
-    .setTitle('YTP & ICI - Building Maintenance System')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+    <button type="submit" class="btn-main mt-4" id="btnSubmit">Kirim laporan</button>
+  </form>
+  <div class="text-center mt-4"><a href="https://wa.me/6281280007504" target="_blank" class="wa">💬 Hubungi admin pemeliharaan</a></div>
+</div></section>
+
+<!-- ADMIN -->
+<section id="view-admin" class="view"><div class="sheet">
+  <div id="loginSection" class="mx-auto py-3" style="max-width:360px">
+    <h4 class="fw-bold mb-1">Masuk sebagai admin</h4>
+    <p class="hint mb-3">Masukkan kata sandi untuk melihat antrean tiket.</p>
+    <input type="password" id="adminPass" class="form-control mb-3" placeholder="Kata sandi admin" onkeydown="if(event.key==='Enter')prosesLogin()">
+    <button class="btn-main" onclick="prosesLogin()">Masuk</button>
+  </div>
+  <div id="dashboardSection" class="d-none">
+    <div class="stats">
+      <div class="stat s1"><strong id="nBaru">0</strong><span>Menunggu</span></div>
+      <div class="stat s2"><strong id="nProses">0</strong><span>Dikerjakan</span></div>
+      <div class="stat s3"><strong id="nSelesai">0</strong><span>Selesai</span></div>
+    </div>
+    <div class="bar">
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">Semua</button><button class="chip" data-f="baru">Menunggu</button><button class="chip" data-f="proses">Dikerjakan</button><button class="chip" data-f="selesai">Selesai</button>
+      </div>
+      <input type="search" id="cari" class="form-control ms-md-auto" style="max-width:240px;padding:8px 14px" placeholder="Cari tiket / nama / lokasi" oninput="renderTabel()">
+      <button class="btn-soft" onclick="keluarAdmin()">Keluar</button>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Tiket</th><th>Pemohon</th><th>Lokasi</th><th>Jenis</th><th>Masalah</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div></section>
+
+<!-- PEKERJA -->
+<section id="view-pekerja" class="view"><div class="sheet" style="max-width:640px;margin-inline:auto;margin-top:-66px">
+  <form id="techForm" onsubmit="kirimLaporanTeknisi(event)">
+    <div class="step"><b>1</b>Pilih tiket yang dikerjakan</div>
+    <div id="tkList"><div class="empty">Memuat tiket…</div></div>
+    <div class="step"><b>2</b>Catatan perbaikan</div>
+    <textarea id="catatanTeknis" class="form-control" rows="4" placeholder="Tuliskan tindakan yang sudah dilakukan" required></textarea>
+    <div class="step"><b>3</b>Foto hasil pekerjaan</div>
+    <input type="file" id="fotoSelesai" class="form-control" accept="image/*">
+    <button type="submit" id="btnSubmitTech" class="btn-main green mt-4">Kirim laporan penyelesaian</button>
+  </form>
+</div></section>
+
+<!-- FEEDBACK -->
+<section id="view-feedback" class="view"><div class="sheet" style="max-width:560px;margin-inline:auto;margin-top:-66px">
+  <form id="fbForm" onsubmit="kirimFeedback(event)">
+    <label class="form-label">Nomor tiket</label>
+    <input type="text" class="form-control mb-4" id="ticket" readonly value="<?= typeof ticketFromUrl !== 'undefined' ? ticketFromUrl : '' ?>" placeholder="Buka tautan dari e-mail agar terisi otomatis">
+    <label class="form-label d-block text-center">Seberapa puas Anda dengan layanan kami?</label>
+    <div class="stars" id="stars" role="radiogroup" aria-label="Penilaian">
+      <button type="button" data-v="1" aria-label="1 bintang">★</button><button type="button" data-v="2" aria-label="2 bintang">★</button><button type="button" data-v="3" aria-label="3 bintang">★</button><button type="button" data-v="4" aria-label="4 bintang">★</button><button type="button" data-v="5" aria-label="5 bintang">★</button>
+    </div>
+    <div class="rate-txt" id="rateTxt"></div>
+    <label class="form-label">Komentar atau saran</label>
+    <textarea class="form-control" id="komentar" rows="4" placeholder="Apa yang sudah baik, dan apa yang bisa kami perbaiki?" required></textarea>
+    <button type="submit" class="btn-main green mt-4" id="btnSubmitFb">Kirim umpan balik</button>
+  </form>
+  <div class="thanks" id="thanks"><div class="big">🙏</div><h4 class="fw-bold mt-2">Terima kasih!</h4><p class="text-muted mb-0">Masukan Anda membantu tim kami bekerja lebih baik.</p></div>
+</div></section>
+
+</main>
+
+<!-- MODAL TUGASKAN -->
+<div class="modal fade" id="assignModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Tugaskan teknisi</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="modalTicketId"><input type="hidden" id="modalEmail">
+    <p class="hint mt-0">Tiket <b id="modalTktLabel"></b></p>
+    <label class="form-label">Target penyelesaian</label><input type="date" id="modalTargetTanggal" class="form-control mb-3">
+    <label class="form-label">Tingkat prioritas</label>
+    <select id="modalPrioritas" class="form-select">
+      <option value="Rendah (selesai < 7 hari)">Rendah (&lt; 7 hari)</option>
+      <option value="Sedang (selesai < 3 hari)">Sedang (&lt; 3 hari)</option>
+      <option value="Tinggi (selesai < 24 jam)">Tinggi (&lt; 24 jam)</option>
+    </select>
+  </div>
+  <div class="modal-footer border-0 pt-0"><button class="btn-soft" style="padding:12px 18px" data-bs-dismiss="modal">Batal</button><button class="btn-main green" style="width:auto;padding:12px 22px" id="btnAssign" onclick="simpanPenugasan()">Setujui dan kirim</button></div>
+</div></div></div>
+
+<div class="toastx" id="toast" role="alert"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const INITIAL_PAGE = "<?= typeof pageFromUrl !== 'undefined' ? pageFromUrl : '' ?>";
+const ALIAS = {perbaikan:'pekerja',pekerja:'pekerja',admin:'admin',feedback:'feedback',lapor:'lapor'};
+const HERO = {
+  lapor:['Laporkan kebutuhan perbaikan','Isi formulir singkat ini, tim pemeliharaan akan menindaklanjuti dan mengabari Anda melalui e-mail.'],
+  admin:['Antrean tiket','Setujui laporan, tentukan prioritas, dan tugaskan teknisi.'],
+  pekerja:['Pekerjaan lapangan','Pilih tiket yang sedang Anda kerjakan, lalu laporkan hasilnya.'],
+  feedback:['Bagaimana layanan kami?','Satu menit saja. Penilaian Anda membantu kami meningkatkan kualitas perbaikan.']
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => new Date().toISOString().split('T')[0];
+let myModal, adminPassword = "", adminData = [], filter = "all", tTimer;
+
+function toast(msg, type){
+  const t=$('toast'); t.textContent=msg; t.className='toastx show '+(type||'');
+  clearTimeout(tTimer); tTimer=setTimeout(()=>t.classList.remove('show'),3800);
 }
 
-function getUrl() {
-  return ScriptApp.getService().getUrl();
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  $('view-'+name).classList.add('active');
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===name));
+  $('heroTitle').textContent=HERO[name][0]; $('heroSub').textContent=HERO[name][1];
+  window.scrollTo(0,0);
+  if(name==='lapor') initCanvas();
+  if(name==='pekerja') loadDaftarTiket();
 }
 
-// ==========================================
-// Helper PRIVATE (akhiran "_" = tidak bisa dipanggil dari browser)
-// ==========================================
-function getSheet_() {
-  return SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByName(SHEET_NAME);
-}
-
-function isAdmin_(password) {
-  const adminPassword = PropertiesService.getScriptProperties().getProperty('PASSWORD_ADMIN') || '123123';
-  return !!password && password === adminPassword;
-}
-
-function getAdminData_() {
-  const sheet = getSheet_();
-  if (!sheet) return [];
-  return sheet.getDataRange().getDisplayValues();
-}
-
-// Cegah formula injection di Sheets (=, +, -, @ di awal teks)
-function safeText_(v) {
-  const s = String(v == null ? '' : v);
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
-}
-
-function findRow_(values, ticketId) {
-  for (let i = 1; i < values.length; i++) {
-    if (String(values[i][0]).trim() === String(ticketId).trim()) return i; // index array
-  }
-  return -1;
-}
-
-function simpanFile_(folderId, base64, mime, nama) {
-  const ext = (mime || '').indexOf('png') > -1 ? '.png' : '.jpg';
-  const blob = Utilities.newBlob(Utilities.base64Decode(base64), mime || 'image/jpeg', nama + ext);
-  const file = DriveApp.getFolderById(folderId).createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  return file.getUrl();
-}
-
-function parseTanggal_(str) { // "yyyy-mm-dd" -> Date lokal
-  const p = String(str).split('-');
-  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-}
-
-// ==========================================
-// 2. LOGIN ADMIN
-// ==========================================
-function checkPassword(role, inputPassword) {
-  if (role === 'admin' && isAdmin_(inputPassword)) {
-    return { success: true, role: 'admin', data: getAdminData_() };
-  }
-  return { success: false, role: role, data: null };
-}
-
-// ==========================================
-// 3. DATA UNTUK PEKERJA (hanya tiket "Sedang Dikerjakan")
-// ==========================================
-function getPekerjaData() {
-  const sheet = getSheet_();
-  if (!sheet) return [];
-  const values = sheet.getDataRange().getDisplayValues();
-  const out = [values[0]];
-  for (let i = 1; i < values.length; i++) {
-    if (String(values[i][10]).trim() === ST_PROSES) out.push(values[i]);
-  }
-  return out;
-}
-
-// ==========================================
-// 4. SIMPAN LAPORAN BARU
-// ==========================================
-function submitLaporan(formData, signatureData, fileData) {
-  const lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(30000); // cegah nomor tiket kembar jika ada 2 laporan bersamaan
-
-    const sheet = getSheet_();
-    if (!sheet) return { success: false, error: "Sheet '" + SHEET_NAME + "' tidak ditemukan!" };
-
-    const now = new Date();
-    const tgl = now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0');
-    const nomorTiket = "TKT-" + tgl + "-" + (sheet.getLastRow() + 100);
-
-    const lokasiFinal = formData.lokasi === "Lainnya" ? formData.lokasiKeterangan : formData.lokasi;
-
-    let fotoUrl = "-";
-    if (fileData && fileData.base64) {
-      fotoUrl = simpanFile_(FOLDER_FOTO_ID, fileData.base64, fileData.type, "Lapor_" + nomorTiket);
-    }
-
-    let ttdUrl = "-";
-    if (signatureData) {
-      ttdUrl = simpanFile_(FOLDER_TTD_ID, signatureData.split(',')[1], "image/png", "TTD_" + nomorTiket);
-    }
-
-    sheet.appendRow([
-      nomorTiket, safeText_(formData.nama), safeText_(formData.email), safeText_(lokasiFinal),
-      formData.tanggal, safeText_(formData.jenisPekerjaan), safeText_(formData.detailMasalah),
-      safeText_(formData.material), fotoUrl, ttdUrl,
-      ST_BARU, "-", "-", "-", "-", "-", "-", "-"
-    ]);
-    SpreadsheetApp.flush();
-    lock.releaseLock();
-
-    // Email gagal tidak boleh membatalkan laporan yang sudah tersimpan
-    try {
-      MailApp.sendEmail(formData.email,
-        "[YTP & ICI] Sukses Mengirim Laporan: " + nomorTiket,
-        "Halo " + formData.nama + ",\n\nLaporan Anda berhasil dicatat dengan Nomor Tiket: " + nomorTiket +
-        "\nLokasi: " + lokasiFinal + "\n\nTerima kasih.\nMaintenance System");
-    } catch (mailErr) { Logger.log("Email laporan gagal: " + mailErr); }
-
-    return { success: true, message: "Laporan berhasil dikirim! Nomor Tiket Anda: " + nomorTiket };
-  } catch (err) {
-    return { success: false, error: err.toString() };
-  } finally {
-    try { lock.releaseLock(); } catch (e) {}
-  }
-}
-
-// ==========================================
-// 5. APPROVAL ADMIN -> tugaskan teknisi, kalender, SPK PDF
-//    (password sekarang WAJIB dikirim dari browser)
-// ==========================================
-function updateAdminStatus(password, ticketId, targetStatus, targetTanggal, prioritas, emailPemohon) {
-  try {
-    if (!isAdmin_(password)) return { success: false, error: "Tidak berwenang." };
-    if (!targetTanggal) return { success: false, error: "Tanggal target kosong." };
-
-    const sheet = getSheet_();
-    const values = sheet.getDataRange().getValues();
-    const idx = findRow_(values, ticketId);
-    if (idx === -1) return { success: false, error: "Tiket tidak ditemukan." };
-    if (String(values[idx][10]).trim() !== ST_BARU) {
-      return { success: false, error: "Tiket ini sudah pernah diproses." };
-    }
-
-    const rowIdx = idx + 1;
-    const row = values[idx];
-    const email = row[2] || emailPemohon; // utamakan email dari sheet
-
-    sheet.getRange(rowIdx, 11).setValue(ST_PROSES);
-    sheet.getRange(rowIdx, 12).setValue(targetTanggal);
-    sheet.getRange(rowIdx, 13).setValue(prioritas);
-
-    let pesan = "Status berhasil diperbarui.";
-    let pdfBlob = null;
-
-    // Kalender (tidak memblokir proses jika gagal)
-    try {
-      CalendarApp.getCalendarById(CALENDAR_ID).createAllDayEvent(
-        "[" + ticketId + "] " + row[5] + " - " + row[3],
-        parseTanggal_(targetTanggal),
-        { description: "Pemohon: " + row[1] + "\nPrioritas: " + prioritas + "\nDetail: " + row[6] + "\nMaterial: " + row[7] }
-      );
-    } catch (calErr) { Logger.log("Kalender gagal: " + calErr); pesan += " (Kalender gagal dibuat)"; }
-
-    // SPK PDF dari template (tidak memblokir proses jika gagal)
-    try {
-      const spk = buatSPK_(ticketId, row, targetTanggal, prioritas);
-      sheet.getRange(rowIdx, 18).setValue(spk.url);
-      pdfBlob = spk.blob;
-      pesan = "Status berhasil diperbarui & SPK terbit.";
-    } catch (spkErr) { Logger.log("SPK gagal: " + spkErr); pesan += " (SPK gagal dibuat)"; }
-
-    try { kirimEmailPenugasan_(email, ticketId, targetTanggal, prioritas, pdfBlob); }
-    catch (mailErr) { Logger.log("Email penugasan gagal: " + mailErr); }
-
-    return { success: true, message: pesan };
-  } catch (e) {
-    Logger.log("Error Admin: " + e.toString());
-    return { success: false, error: e.toString() };
-  }
-}
-
-/*
- Placeholder yang dicari di template Google Docs (sesuaikan jika berbeda):
- {{NO_TIKET}} {{NAMA}} {{LOKASI}} {{JENIS}} {{DETAIL}} {{MATERIAL}}
- {{TARGET}} {{PRIORITAS}} {{TANGGAL_CETAK}}
-*/
-function buatSPK_(ticketId, row, targetTanggal, prioritas) {
-  const folder = DriveApp.getFolderById(FOLDER_SPK_PDF_ID);
-  const copy = DriveApp.getFileById(TEMPLATE_DOC_ID).makeCopy("SPK_" + ticketId + "_tmp", folder);
-  try {
-    const doc = DocumentApp.openById(copy.getId());
-    const body = doc.getBody();
-    const map = {
-      NO_TIKET: ticketId, NAMA: row[1], LOKASI: row[3], JENIS: row[5], DETAIL: row[6],
-      MATERIAL: row[7], TARGET: targetTanggal, PRIORITAS: prioritas,
-      TANGGAL_CETAK: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "dd/MM/yyyy")
-    };
-    Object.keys(map).forEach(function (k) {
-      body.replaceText("\\{\\{" + k + "\\}\\}", String(map[k]).replace(/\$/g, "\\$"));
-    });
-    doc.saveAndClose();
-
-    const pdfBlob = copy.getAs(MimeType.PDF).setName("SPK_" + ticketId + ".pdf");
-    const pdfFile = folder.createFile(pdfBlob);
-    return { url: pdfFile.getUrl(), blob: pdfFile.getBlob() };
-  } finally {
-    copy.setTrashed(true); // hapus salinan Docs sementara
-  }
-}
-
-// ==========================================
-// 6. TEKNISI MENYELESAIKAN PEKERJAAN
-// ==========================================
-function submitPerbaikanPekerja(ticketId, catatanTeknis, fileData) {
-  try {
-    const sheet = getSheet_();
-    const values = sheet.getDataRange().getValues();
-    const idx = findRow_(values, ticketId);
-    if (idx === -1) return false;
-    if (String(values[idx][10]).trim() !== ST_PROSES) return false; // hanya tiket aktif
-
-    const rowIdx = idx + 1;
-    const emailPemohon = values[idx][2];
-
-    let fileUrl = "-";
-    if (fileData && fileData.base64) {
-      fileUrl = simpanFile_(FOLDER_HASIL_PERBAIKAN_ID, fileData.base64, fileData.type, "Selesai_" + ticketId);
-    }
-
-    sheet.getRange(rowIdx, 11).setValue(ST_SELESAI);
-    sheet.getRange(rowIdx, 14).setValue(safeText_(catatanTeknis));
-    sheet.getRange(rowIdx, 15).setValue(fileUrl);
-
-    try { kirimEmailSelesaiLapor_(emailPemohon, ticketId, catatanTeknis); }
-    catch (mailErr) { Logger.log("Email selesai gagal: " + mailErr); }
-
-    return true;
-  } catch (e) {
-    Logger.log("Error Pekerja: " + e.toString());
-    return false;
-  }
-}
-
-// ==========================================
-// 7. FEEDBACK PELAPOR (rating + komentar)
-// ==========================================
-function submitFeedback(ticketId, ratingBintang, komentar) {
-  try {
-    const rating = Number(ratingBintang);
-    if (!(rating >= 1 && rating <= 5)) return false;
-
-    const sheet = getSheet_();
-    const values = sheet.getDataRange().getValues();
-    const idx = findRow_(values, ticketId);
-    if (idx === -1) return false;
-    if (String(values[idx][10]).trim() !== ST_SELESAI) return false; // hanya tiket selesai & belum diberi feedback
-
-    const rowIdx = idx + 1;
-    sheet.getRange(rowIdx, 11).setValue(ST_FEEDBACK);
-    sheet.getRange(rowIdx, 16).setValue(rating);
-    sheet.getRange(rowIdx, 17).setValue(safeText_(komentar));
-    return true;
-  } catch (e) {
-    Logger.log("Error Feedback: " + e.toString());
-    return false;
-  }
-}
-
-// ==========================================
-// 8. EMAIL NOTIFIKASI
-// ==========================================
-function kirimEmailPenugasan_(toEmail, ticketId, targetTanggal, prioritas, pdfBlob) {
-  if (!toEmail) return;
-  const opts = pdfBlob ? { attachments: [pdfBlob] } : {};
-  MailApp.sendEmail(toEmail,
-    "[YTP & ICI] Tiket Perbaikan Diproses: #" + ticketId,
-    "Halo,\n\nLaporan Anda dengan Nomor Tiket #" + ticketId + " telah disetujui.\n" +
-    "Teknisi kami telah ditugaskan dengan target penyelesaian pada tanggal " + targetTanggal + " (" + prioritas + ").\n\n" +
-    "Terima kasih.\nYTP & ICI Maintenance System", opts);
-}
-
-function kirimEmailSelesaiLapor_(toEmail, ticketId, catatanTeknis) {
-  if (!toEmail) return;
-  const base = getUrl() || "";
-  const feedbackLink = base + "?p=feedback&ticket=" + encodeURIComponent(ticketId);
-  MailApp.sendEmail(toEmail,
-    "[YTP & ICI] Pekerjaan Perbaikan Selesai: #" + ticketId,
-    "Halo,\n\nPekerjaan lapangan untuk nomor tiket #" + ticketId + " telah dinyatakan SELESAI.\n" +
-    "Catatan Perbaikan: \"" + catatanTeknis + "\"\n\nMohon berikan rating pelayanan kami melalui link berikut:\n" +
-    feedbackLink + "\n\nTerima kasih.\nYTP & ICI Maintenance System");
-}
-
-// ==========================================
-// 9. MENU DI GOOGLE SHEETS
-// ==========================================
-function onOpen() {
-  SpreadsheetApp.getUi().createMenu('🛠️ Sistem Maintenance')
-    .addItem('📝 Buka Form Pelaporan', 'bukaSidebarLapor')
-    .addItem('🛠️ Buka Ruang Teknisi', 'bukaSidebarTeknisi')
-    .addItem('🔑 Buka Panel Admin', 'bukaSidebarAdmin')
-    .addToUi();
-}
-
-function renderIndex_(page, title) {
-  const t = HtmlService.createTemplateFromFile('Index');
-  t.pageFromUrl = page;
-  t.ticketFromUrl = '';
-  return t.evaluate().setTitle(title).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
-
-function bukaSidebarLapor() {
-  SpreadsheetApp.getUi().showSidebar(renderIndex_('lapor', 'Form Pelaporan YTP & ICI'));
-}
-
-function bukaSidebarTeknisi() {
-  SpreadsheetApp.getUi().showSidebar(renderIndex_('pekerja', 'Ruang Teknisi Lapangan'));
-}
-
-// Tabel admin terlalu lebar untuk sidebar 300px, jadi dibuka sebagai dialog besar
-function bukaSidebarAdmin() {
-  const html = renderIndex_('admin', 'Panel Admin Terpadu').setWidth(1100).setHeight(650);
-  SpreadsheetApp.getUi().showModelessDialog(html, 'Panel Admin Terpadu');
-}
-
-// ==========================================
-// 10. CEK AKSES (jalankan manual sekali setelah deploy)
-// ==========================================
-function inisialisasiSistem() {
-  Logger.log("=== MEMULAI PENGECEKAN SISTEM MAINTENANCE ===");
-  const cek = function (label, fn) {
-    try { Logger.log("✅ " + label + ": " + fn()); }
-    catch (e) { Logger.log("❌ GAGAL " + label + ": " + e.toString()); }
-  };
-  cek("Folder Foto", function () { return DriveApp.getFolderById(FOLDER_FOTO_ID).getName(); });
-  cek("Folder TTD", function () { return DriveApp.getFolderById(FOLDER_TTD_ID).getName(); });
-  cek("Folder Hasil Perbaikan", function () { return DriveApp.getFolderById(FOLDER_HASIL_PERBAIKAN_ID).getName(); });
-  cek("Folder SPK PDF", function () { return DriveApp.getFolderById(FOLDER_SPK_PDF_ID).getName(); });
-  cek("Template SPK", function () { return DriveApp.getFileById(TEMPLATE_DOC_ID).getName(); });
-  cek("Calendar", function () { return CalendarApp.getCalendarById(CALENDAR_ID).getName(); });
-  cek("Spreadsheet", function () { return SpreadsheetApp.openById(SPREADSHEET_ID).getName(); });
-  cek("Sheet '" + SHEET_NAME + "'", function () { return getSheet_() ? "ada" : "TIDAK ADA"; });
-  cek("Password admin", function () {
-    return PropertiesService.getScriptProperties().getProperty('PASSWORD_ADMIN')
-      ? "sudah diatur di Script Properties" : "⚠️ masih memakai default 'admin123' — segera ganti!";
+document.addEventListener('DOMContentLoaded',()=>{
+  myModal=new bootstrap.Modal($('assignModal'));
+  document.querySelector('#mainForm [name="tanggal"]').value=todayStr();
+  if(!$('ticket').value){const t=new URLSearchParams(location.search).get('ticket'); if(t)$('ticket').value=t;}
+  document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>{
+    filter=c.dataset.f; document.querySelectorAll('#chips .chip').forEach(x=>x.classList.toggle('on',x===c)); renderTabel();
   });
+  document.querySelectorAll('#stars button').forEach(b=>b.onclick=()=>setStar(+b.dataset.v));
+  setStar(5);
+  showView($('ticket').value?'feedback':(ALIAS[INITIAL_PAGE]||'lapor'));
+});
+
+/* ---------- LAPOR ---------- */
+const canvas=$('signature-pad'); let pad;
+function initCanvas(){
+  const r=Math.max(window.devicePixelRatio||1,1);
+  canvas.width=canvas.offsetWidth*r; canvas.height=canvas.offsetHeight*r; canvas.getContext('2d').scale(r,r);
+  if(pad)pad.clear(); else pad=new SignaturePad(canvas,{backgroundColor:'rgb(255,255,255)'});
 }
+function clearSignature(){ if(pad)pad.clear(); }
+let rz; window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if($('view-lapor').classList.contains('active'))initCanvas();},200);});
+
+function toggleLokasiLain(v){
+  const d=$('divLainnya'),i=$('lokasiKeterangan');
+  if(v==='Lainnya'){d.classList.remove('d-none');i.required=true;}else{d.classList.add('d-none');i.required=false;i.value='';}
+}
+
+function handleFormSubmit(e){
+  e.preventDefault();
+  if(!pad||pad.isEmpty()){toast('Harap isi tanda tangan pemohon terlebih dahulu.','err');return;}
+  const btn=$('btnSubmit'); btn.disabled=true; btn.textContent='Mengirim laporan…';
+  const f=$('mainForm'), lok=f.lokasi.value;
+  const data={nama:f.nama.value,email:f.email.value,lokasi:lok,lokasiKeterangan:lok==='Lainnya'?f.lokasiKeterangan.value:'',
+    tanggal:f.tanggal.value,jenisPekerjaan:f.jenisPekerjaan.value,detailMasalah:f.detailMasalah.value,material:f.material.value||'-'};
+  const sig=pad.toDataURL(), file=$('fotoFile').files[0];
+  if(file){const r=new FileReader();r.onload=ev=>kirimLaporan(data,sig,{base64:ev.target.result.split(',')[1],type:file.type});r.readAsDataURL(file);}
+  else kirimLaporan(data,sig,null);
+}
+function kirimLaporan(data,sig,file){
+  const btn=$('btnSubmit');
+  google.script.run
+   .withSuccessHandler(res=>{
+     if(res.success){
+       const ok=$('laporOk'); ok.textContent='✔ '+res.message; ok.style.display='block';
+       $('mainForm').reset(); pad.clear(); $('divLainnya').classList.add('d-none');
+       document.querySelector('#mainForm [name="tanggal"]').value=todayStr();
+       window.scrollTo({top:0,behavior:'smooth'}); toast('Laporan terkirim','good');
+     } else toast('Gagal mengirim: '+res.error,'err');
+     btn.disabled=false; btn.textContent='Kirim laporan';
+   })
+   .withFailureHandler(err=>{toast('Kesalahan sistem: '+err,'err');btn.disabled=false;btn.textContent='Kirim laporan';})
+   .submitLaporan(data,sig,file);
+}
+
+/* ---------- ADMIN ---------- */
+function prosesLogin(){
+  const pass=adminPassword||$('adminPass').value;
+  google.script.run.withSuccessHandler(res=>{
+    if(res.success){
+      adminPassword=pass; adminData=res.data||[];
+      $('loginSection').classList.add('d-none'); $('dashboardSection').classList.remove('d-none'); renderTabel();
+    } else {adminPassword=''; toast('Kata sandi salah.','err');}
+  }).withFailureHandler(err=>toast('Kesalahan: '+err,'err')).checkPassword('admin',pass);
+}
+function keluarAdmin(){
+  adminPassword=''; adminData=[]; $('adminPass').value='';
+  $('dashboardSection').classList.add('d-none'); $('loginSection').classList.remove('d-none');
+}
+function statusOf(r){
+  const s=r[10];
+  if(s==='Sedang Dikerjakan')return 'proses';
+  if(s==='Telah Selesai'||s==='Feedback sudah diisi')return 'selesai';
+  return 'baru';
+}
+function renderTabel(){
+  const rows=adminData.slice(1).filter(r=>r[0]);
+  const n={baru:0,proses:0,selesai:0}; rows.forEach(r=>n[statusOf(r)]++);
+  $('nBaru').textContent=n.baru; $('nProses').textContent=n.proses; $('nSelesai').textContent=n.selesai;
+  const q=$('cari').value.trim().toLowerCase();
+  const list=rows.filter(r=>(filter==='all'||statusOf(r)===filter)&&(!q||[r[0],r[1],r[3],r[5],r[6]].join(' ').toLowerCase().includes(q))).reverse();
+  const label={baru:'Menunggu',proses:'Dikerjakan',selesai:'Selesai'};
+  $('tableBody').innerHTML=list.length?list.map(r=>{
+    const s=statusOf(r);
+    const aksi=s==='baru'?`<button class="btn-soft" data-id="${esc(r[0])}" data-email="${esc(r[2])}" onclick="bukaModalTugaskan(this.dataset.id,this.dataset.email)">Kelola</button>`
+      :s==='proses'?'<span class="hint">Di lapangan</span>':'<span class="hint">✔ Tuntas</span>';
+    return `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[3])}</td><td>${esc(r[5])}</td><td style="min-width:180px">${esc(r[6])}</td><td><span class="b ${s}">${label[s]}</span></td><td>${aksi}</td></tr>`;
+  }).join(''):`<tr><td colspan="7" class="empty">Tidak ada tiket yang cocok.</td></tr>`;
+}
+function bukaModalTugaskan(id,email){
+  $('modalTicketId').value=id; $('modalEmail').value=email; $('modalTktLabel').textContent=id; myModal.show();
+}
+function simpanPenugasan(){
+  const id=$('modalTicketId').value,email=$('modalEmail').value,tgl=$('modalTargetTanggal').value,pr=$('modalPrioritas').value;
+  if(!tgl){toast('Harap isi tanggal target.','err');return;}
+  const b=$('btnAssign'); b.disabled=true;
+  google.script.run
+   .withSuccessHandler(res=>{
+     b.disabled=false;
+     if(res&&res.success){toast(res.message||'Status diperbarui.','good');myModal.hide();prosesLogin();}
+     else toast('Gagal: '+((res&&res.error)||'database tidak diperbarui.'),'err');
+   })
+   .withFailureHandler(err=>{b.disabled=false;toast('Kesalahan: '+err,'err');})
+   .updateAdminStatus(adminPassword,id,'Sedang Dikerjakan',tgl,pr,email);
+}
+
+/* ---------- PEKERJA ---------- */
+function loadDaftarTiket(){
+  const box=$('tkList'); box.innerHTML='<div class="empty">Memuat tiket…</div>';
+  google.script.run.withSuccessHandler(data=>{
+    if(data&&data.length>1){
+      box.innerHTML=data.slice(1).filter(r=>r[0]).map(r=>
+        `<label class="tk"><input type="radio" name="tk" value="${esc(r[0])}"><b>${esc(r[0])}</b><small>${esc(r[5])} · ${esc(r[3])}${r[11]&&r[11]!=='-'?' · target '+esc(r[11]):''}</small><p>${esc(String(r[6]).substring(0,110))}</p></label>`).join('');
+    } else box.innerHTML='<div class="empty">Tidak ada penugasan aktif saat ini.</div>';
+  }).withFailureHandler(()=>box.innerHTML='<div class="empty">Gagal memuat tiket. Coba buka ulang.</div>').getPekerjaData();
+}
+function kirimLaporanTeknisi(e){
+  e.preventDefault();
+  const sel=document.querySelector('input[name="tk"]:checked');
+  if(!sel){toast('Pilih tiket terlebih dahulu.','err');return;}
+  const tkt=sel.value,cat=$('catatanTeknis').value,file=$('fotoSelesai').files[0],btn=$('btnSubmitTech');
+  btn.disabled=true; btn.textContent='Mengirim hasil pekerjaan…';
+  if(file){const r=new FileReader();r.onload=ev=>kirimPekerja(tkt,cat,{base64:ev.target.result.split(',')[1],type:file.type});r.readAsDataURL(file);}
+  else kirimPekerja(tkt,cat,null);
+}
+function kirimPekerja(tkt,cat,file){
+  const btn=$('btnSubmitTech');
+  google.script.run
+   .withSuccessHandler(res=>{
+     if(res){toast('Laporan terkirim. Pemohon otomatis diberi tahu melalui e-mail.','good');$('techForm').reset();loadDaftarTiket();}
+     else toast('Gagal memperbarui database.','err');
+     btn.disabled=false; btn.textContent='Kirim laporan penyelesaian';
+   })
+   .withFailureHandler(err=>{toast('Kesalahan: '+err,'err');btn.disabled=false;btn.textContent='Kirim laporan penyelesaian';})
+   .submitPerbaikanPekerja(tkt,cat,file);
+}
+
+/* ---------- FEEDBACK ---------- */
+let rating=5;
+const RT=['','Buruk','Kurang puas','Cukup','Puas','Sangat puas'];
+function setStar(v){
+  rating=v; document.querySelectorAll('#stars button').forEach(b=>b.classList.toggle('on',+b.dataset.v<=v)); $('rateTxt').textContent=RT[v];
+}
+function kirimFeedback(e){
+  e.preventDefault();
+  const tkt=$('ticket').value,btn=$('btnSubmitFb');
+  if(!tkt){toast('Nomor tiket tidak terdeteksi. Buka tautan dari e-mail.','err');return;}
+  btn.disabled=true; btn.textContent='Mengirim…';
+  google.script.run
+   .withSuccessHandler(ok=>{
+     if(ok){$('fbForm').style.display='none';$('thanks').style.display='block';}
+     else{toast('Umpan balik tidak dapat disimpan. Tiket mungkin belum selesai atau sudah dinilai.','err');btn.disabled=false;btn.textContent='Kirim umpan balik';}
+   })
+   .withFailureHandler(err=>{toast('Gagal mengirim: '+err,'err');btn.disabled=false;btn.textContent='Kirim umpan balik';})
+   .submitFeedback(tkt,String(rating),$('komentar').value);
+}
+</script>
+</body>
+</html>
