@@ -1,29 +1,52 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
   <base target="_top">
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formulir Permintaan Perbaikan / Pekerjaan</title>
   <style>
-    body{font-family:Arial,sans-serif;max-width:720px;margin:20px auto;padding:0 14px;color:#222}
-    .logos{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-    h2{text-align:center;font-size:18px}
-    h3{margin:22px 0 8px;font-size:15px;border-bottom:2px solid #c00;padding-bottom:3px}
+    *{box-sizing:border-box}
+    body{font-family:Arial,sans-serif;font-size:18px;line-height:1.45;max-width:780px;margin:20px auto;padding:0 16px;color:#222}
+    .logos{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+    .logos img{max-width:45%;object-fit:contain}
+    h2{text-align:center;font-size:23px;line-height:1.3}
+    h3{margin:26px 0 10px;font-size:20px;border-bottom:3px solid #c00;padding-bottom:4px}
     table{width:100%;border-collapse:collapse}
-    td{border:1px solid #333;padding:6px 8px;vertical-align:top}
-    td.l{width:38%;background:#f4f4f4}
-    input[type=text],input[type=tel],input[type=date],textarea,select{width:100%;box-sizing:border-box;padding:6px;font-size:14px;border:1px solid #bbb;border-radius:4px}
-    textarea{min-height:70px}
-    label{display:block;margin:5px 0}
-    .sub{margin:4px 0 8px 24px}
-    .up{margin:4px 0 12px 24px;padding:8px;background:#fafafa;border:1px dashed #aaa;border-radius:4px;font-size:13px}
-    .up small{color:#666;display:block;margin-top:3px}
-    .fl{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:#060}
-    button{background:#c00;color:#fff;border:0;padding:12px 22px;font-size:15px;border-radius:5px;cursor:pointer;margin-top:20px;width:100%}
-    button.sec{background:#666;width:auto;padding:6px 12px;font-size:13px;margin-top:6px}
+    td{border:1px solid #333;padding:10px 12px;vertical-align:top}
+    td.l{width:38%;background:#f4f4f4;font-weight:bold}
+    input[type=text],input[type=tel],input[type=date],textarea,select{width:100%;padding:10px;font-size:18px;border:1px solid #999;border-radius:6px;font-family:inherit}
+    textarea{min-height:110px}
+    label{display:block;margin:8px 0;font-size:18px;cursor:pointer}
+    input[type=radio],input[type=checkbox]{width:22px;height:22px;vertical-align:middle;margin:0 8px 0 0}
+    .sub{margin:6px 0 10px 30px}
+    .up{margin:6px 0 16px 30px;padding:12px;background:#fafafa;border:2px dashed #aaa;border-radius:6px;font-size:16px}
+    .up input[type=file]{font-size:16px;max-width:100%}
+    .up small{color:#555;display:block;margin-top:6px;font-size:14px;line-height:1.35}
+    .fl{margin:6px 0 0;padding:0;list-style:none;font-size:15px;color:#060}
+    button{background:#c00;color:#fff;border:0;padding:16px 22px;font-size:20px;font-weight:bold;border-radius:8px;cursor:pointer;margin-top:24px;width:100%}
+    button.sec{background:#666;width:auto;padding:10px 16px;font-size:16px;font-weight:normal;margin-top:8px}
     button:disabled{background:#999}
-    #pad{border:1px solid #333;border-radius:4px;background:#fff;touch-action:none;width:100%;max-width:480px;height:160px;display:block}
-    #hasil{margin-top:16px;padding:12px;background:#eef8ee;border:1px solid #8c8;display:none}
-    #status{margin-top:10px;font-size:13px;color:#a50}
+    #pad{border:2px solid #333;border-radius:6px;background:#fff;touch-action:none;width:100%;max-width:520px;aspect-ratio:3/1;height:auto;display:block}
+    #hasil{margin-top:18px;padding:14px;background:#eef8ee;border:1px solid #8c8;display:none;font-size:17px;word-break:break-word}
+    #status{margin-top:12px;font-size:16px;color:#a50}
+    .req{color:#c00}
+    .note{font-size:15px;color:#555;margin:4px 0 0}
+    /* penanda isian yang belum diisi */
+    .err{border:2px solid #c00 !important;background:#fff3f3 !important}
+    .errbox{outline:3px solid #c00;outline-offset:2px;background:#fff3f3;border-radius:4px}
+
+    /* tampilan HP: tabel ditumpuk ke bawah, otomatis menyesuaikan lebar layar */
+    @media (max-width:640px){
+      body{font-size:19px;margin:12px auto;padding:0 12px}
+      h2{font-size:22px}
+      table,tbody,tr,td{display:block;width:100%}
+      tr{margin-bottom:14px;border:1px solid #333;border-radius:4px;overflow:hidden}
+      td{border:0}
+      td.l{width:100%;border-bottom:1px solid #ccc}
+      .sub,.up{margin-left:0}
+      input[type=text],input[type=tel],input[type=date],textarea,select{font-size:19px}
+    }
   </style>
 </head>
 <body>
@@ -32,30 +55,33 @@
     <img src="https://drive.google.com/thumbnail?id=1m9u6QCIZcb6bsvnOekJWloelD1nkPXAZ&sz=w400" alt="ICI Impact" style="height:55px" onerror="this.style.display='none'">
   </div>
   <h2>FORMULIR PERMINTAAN PERBAIKAN / PEKERJAAN TEAM BUILDING</h2>
+  <p class="note"><span class="req">*</span> wajib diisi. PDF tidak bisa dibuat sebelum semua isian wajib dilengkapi.</p>
 
   <h3>A. Informasi Pemohon</h3>
   <table>
-    <tr><td class="l">Nama Pemohon</td><td><input type="text" id="nama"></td></tr>
-    <tr><td class="l">Nomor HP Pemohon</td><td><input type="tel" id="hp" placeholder="08xxxxxxxxxx"></td></tr>
-    <tr><td class="l">Jabatan/Divisi</td><td><input type="text" id="jabatan"></td></tr>
-    <tr><td class="l">Tanggal Permintaan</td><td><input type="date" id="tglMinta"></td></tr>
-    <tr><td class="l">Tanggal Dibutuhkan</td><td><input type="date" id="tglButuh"></td></tr>
+    <tr><td class="l">Nama Pemohon <span class="req">*</span></td><td><input type="text" id="nama" autocomplete="name"></td></tr>
+    <tr><td class="l">Nomor HP Pemohon <span class="req">*</span></td><td><input type="tel" id="hp" placeholder="08xxxxxxxxxx" autocomplete="tel"></td></tr>
+    <tr><td class="l">Jabatan/Divisi <span class="req">*</span></td><td><input type="text" id="jabatan"></td></tr>
+    <tr><td class="l">Tanggal Permintaan <span class="req">*</span></td><td><input type="date" id="tglMinta"></td></tr>
+    <tr><td class="l">Tanggal Dibutuhkan <span class="req">*</span></td><td><input type="date" id="tglButuh"></td></tr>
   </table>
 
-  <h3>B. Jenis Pekerjaan</h3>
-  <label><input type="radio" name="jenis" value="ME"> ME Listrik (Mechanical / Electrical)</label>
-  <label><input type="radio" name="jenis" value="AC"> AC</label>
-  <label><input type="radio" name="jenis" value="Furniture"> Furniture</label>
-  <div class="sub"><input type="text" id="furniture" placeholder="Jenis furniture"></div>
-  <label><input type="radio" name="jenis" value="Umum"> Perbaikan Umum / Lainnya</label>
-  <div class="sub"><input type="text" id="umum" placeholder="Keterangan"></div>
+  <h3>B. Jenis Pekerjaan <span class="req">*</span> <small style="font-weight:normal;font-size:15px">(pilih salah satu)</small></h3>
+  <div id="grpJenis">
+    <label><input type="radio" name="jenis" value="ME"> ME Listrik (Mechanical / Electrical)</label>
+    <label><input type="radio" name="jenis" value="AC"> AC</label>
+    <label><input type="radio" name="jenis" value="Furniture"> Furniture</label>
+    <div class="sub"><input type="text" id="furniture" placeholder="Jenis furniture (wajib jika memilih Furniture)"></div>
+    <label><input type="radio" name="jenis" value="Umum"> Perbaikan Umum / Lainnya</label>
+    <div class="sub"><input type="text" id="umum" placeholder="Keterangan (wajib jika memilih Lainnya)"></div>
+  </div>
 
   <h3>C. Detail Permintaan / Masalah</h3>
   <table>
-    <tr><td class="l">1. Lokasi</td><td><input type="text" id="lokasi"></td></tr>
-    <tr><td class="l">2. Deskripsi Masalah / Pekerjaan yang Diperlukan</td><td><textarea id="deskripsi"></textarea></td></tr>
-    <tr><td class="l">Ukuran / Spesifikasi Barang / Material yang Dibutuhkan</td><td><textarea id="ukuran"></textarea></td></tr>
-    <tr><td class="l">Lampiran Dokumentasi</td><td>
+    <tr><td class="l">1. Lokasi <span class="req">*</span></td><td><input type="text" id="lokasi"></td></tr>
+    <tr><td class="l">2. Deskripsi Masalah / Pekerjaan yang Diperlukan <span class="req">*</span></td><td><textarea id="deskripsi"></textarea></td></tr>
+    <tr><td class="l">Ukuran / Spesifikasi Barang / Material yang Dibutuhkan <span class="req">*</span></td><td><textarea id="ukuran"></textarea></td></tr>
+    <tr><td class="l">Lampiran Dokumentasi <small style="font-weight:normal">(opsional)</small></td><td>
       <label><input type="checkbox" id="cFoto"> Foto Lokasi / Barang</label>
       <div class="up">
         <input type="file" id="fFoto" accept="image/*" multiple>
@@ -77,13 +103,13 @@
         <ul class="fl" id="lVideo"></ul>
       </div>
     </td></tr>
-    <tr><td class="l">3. Prioritas</td><td>
+    <tr><td class="l">3. Prioritas <span class="req">*</span></td><td id="grpPrioritas">
       <label><input type="radio" name="prioritas" value="Rendah"> Rendah</label>
       <label><input type="radio" name="prioritas" value="Sedang"> Sedang</label>
       <label><input type="radio" name="prioritas" value="Tinggi"> Tinggi / Mendesak</label>
     </td></tr>
-    <tr><td class="l">Tanda Tangan Pemohon</td><td>
-      <canvas id="pad" width="480" height="160"></canvas>
+    <tr><td class="l">Tanda Tangan Pemohon <span class="req">*</span></td><td>
+      <canvas id="pad" width="520" height="173"></canvas>
       <button class="sec" type="button" onclick="clearPad()">Hapus tanda tangan</button>
     </td></tr>
   </table>
@@ -93,10 +119,10 @@
   <div id="hasil"></div>
 
 <script>
-  // ---------- util ----------
-  // URL Web App Apps Script (hasil Deploy, berakhiran /exec). Wajib diisi bila halaman ini di-hosting di luar Apps Script (GitHub Pages dll).
+  // URL Web App Apps Script (hasil Deploy, berakhiran /exec). Dipakai bila halaman ini di-hosting di luar Apps Script (GitHub Pages dll).
   var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxFcmdh1WVf-T9OeKt0BEMMvzZOHSarY6VxYGT2UvbWtDfRNmdldwS7NjuVxSzdmqSy/exec';
 
+  // ---------- util ----------
   function $(id){ return document.getElementById(id); }
   function fmt(v){ if(!v) return ''; var p=v.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
   function radio(n){ var e=document.querySelector('input[name="'+n+'"]:checked'); return e?e.value:''; }
@@ -111,12 +137,53 @@
     });
   }
 
+  // ---------- validasi: semua isian wajib harus terisi ----------
+  function validasi(){
+    var kurang=[], first=null;
+    document.querySelectorAll('.err').forEach(function(e){ e.classList.remove('err'); });
+    document.querySelectorAll('.errbox').forEach(function(e){ e.classList.remove('errbox'); });
+
+    function tandai(el, label){ el.classList.add(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='CANVAS' ? 'err' : 'errbox'); kurang.push(label); if(!first) first=el; }
+    function teks(id,label){ if(!$(id).value.trim()) tandai($(id),label); }
+
+    teks('nama','Nama Pemohon');
+    var hp=$('hp').value.replace(/[^0-9]/g,'');
+    if(hp.length<9) tandai($('hp'),'Nomor HP Pemohon (minimal 9 angka)');
+    teks('jabatan','Jabatan/Divisi');
+    teks('tglMinta','Tanggal Permintaan');
+    teks('tglButuh','Tanggal Dibutuhkan');
+    if($('tglMinta').value && $('tglButuh').value && $('tglButuh').value < $('tglMinta').value)
+      tandai($('tglButuh'),'Tanggal Dibutuhkan tidak boleh sebelum Tanggal Permintaan');
+
+    var j=radio('jenis');
+    if(!j) tandai($('grpJenis'),'Jenis Pekerjaan (pilih salah satu)');
+    else if(j==='Furniture' && !$('furniture').value.trim()) tandai($('furniture'),'Jenis Furniture');
+    else if(j==='Umum' && !$('umum').value.trim()) tandai($('umum'),'Keterangan Perbaikan Umum / Lainnya');
+
+    teks('lokasi','Lokasi');
+    teks('deskripsi','Deskripsi Masalah / Pekerjaan');
+    teks('ukuran','Ukuran / Spesifikasi / Material');
+    if(!radio('prioritas')) tandai($('grpPrioritas'),'Prioritas');
+    if(!signed) tandai($('pad'),'Tanda Tangan Pemohon');
+
+    if(kurang.length){
+      first.scrollIntoView({behavior:'smooth',block:'center'});
+      alert('PDF belum bisa dibuat. Mohon lengkapi:\n\n- '+kurang.join('\n- '));
+      return false;
+    }
+    return true;
+  }
+  // hapus penanda merah saat diisi
+  document.addEventListener('input', function(e){ if(e.target.classList) e.target.classList.remove('err'); });
+  document.addEventListener('change', function(e){
+    var g=e.target.closest && e.target.closest('#grpJenis,#grpPrioritas'); if(g) g.classList.remove('errbox');
+  });
+
   // ---------- gambar lampiran: dipaksa kanvas 16 cm x 23 cm (rasio 16:23), di tengah ----------
   // FIT = 'contain' -> seluruh foto terlihat (ada ruang putih), 'cover' -> memenuhi bingkai (sisi foto terpotong)
   var FIT = 'contain';
   var FRAME_W = 1120, FRAME_H = 1610;   // 16 x 23 cm @ 70 px/cm (kualitas sedang)
   function decodeImage(blob, name){
-    // 1) createImageBitmap (menghormati orientasi EXIF), 2) <img> dari data-URL, 3) <img> dari blob-URL
     return new Promise(function(res,rej){
       function viaImg(){
         var fr=new FileReader();
@@ -223,12 +290,12 @@
 
   // ---------- tanda tangan ----------
   var pad=$('pad'), pc=pad.getContext('2d'), drawing=false, signed=false;
-  pc.lineWidth=2.2; pc.lineCap='round'; pc.strokeStyle='#000';
+  pc.lineWidth=2.6; pc.lineCap='round'; pc.strokeStyle='#000';
   function pos(e){
     var r=pad.getBoundingClientRect();
     return { x:(e.clientX-r.left)*pad.width/r.width, y:(e.clientY-r.top)*pad.height/r.height };
   }
-  pad.addEventListener('pointerdown',function(e){ drawing=true; signed=true; var p=pos(e); pc.beginPath(); pc.moveTo(p.x,p.y); pad.setPointerCapture(e.pointerId); });
+  pad.addEventListener('pointerdown',function(e){ drawing=true; signed=true; pad.classList.remove('err'); var p=pos(e); pc.beginPath(); pc.moveTo(p.x,p.y); pad.setPointerCapture(e.pointerId); });
   pad.addEventListener('pointermove',function(e){ if(!drawing) return; var p=pos(e); pc.lineTo(p.x,p.y); pc.stroke(); });
   pad.addEventListener('pointerup',function(){ drawing=false; });
   function clearPad(){ pc.clearRect(0,0,pad.width,pad.height); signed=false; }
@@ -248,6 +315,8 @@
   }
 
   async function kirim(){
+    if(!validasi()) return;   // PDF tidak dibuat jika ada isian wajib yang kosong
+
     var b=$('btn'); b.disabled=true; b.textContent='Memproses...'; $('hasil').style.display='none';
     try{
       var foto  = await prosesFiles('fFoto','foto',5,compressImage);
@@ -257,17 +326,18 @@
       if(total>18*1024*1024) throw new Error('Total lampiran '+(total/1048576).toFixed(1)+' MB, terlalu besar (maks. ±18 MB). Kurangi jumlah/ukuran file.');
 
       var d = {
-        nama:$('nama').value, hp:$('hp').value, jabatan:$('jabatan').value,
+        nama:$('nama').value.trim(), hp:$('hp').value.trim(), jabatan:$('jabatan').value.trim(),
         tglMinta:fmt($('tglMinta').value), tglButuh:fmt($('tglButuh').value),
         jenis:radio('jenis'),
-        furniture:$('furniture').value, umum:$('umum').value,
-        lokasi:$('lokasi').value, deskripsi:$('deskripsi').value, ukuran:$('ukuran').value,
+        furniture:$('furniture').value.trim(), umum:$('umum').value.trim(),
+        lokasi:$('lokasi').value.trim(), deskripsi:$('deskripsi').value.trim(), ukuran:$('ukuran').value.trim(),
         lampiran:[ $('cFoto').checked?'Foto':null, $('cSketsa').checked?'Sketsa':null, $('cVideo').checked?'Video':null ].filter(Boolean),
         prioritas:radio('prioritas'),
         ttd: signed ? pad.toDataURL('image/png') : '',
         files:{ foto:foto, sketsa:sket, video:video }
       };
       status('Mengunggah & membuat PDF...');
+
       var onOk=function(r){
         b.disabled=false; b.textContent='Buat PDF'; status('');
         var h=$('hasil'); h.style.display='block';
@@ -276,21 +346,25 @@
           '<a href="'+r.downloadUrl+'" target="_blank">Download PDF</a> &nbsp;|&nbsp; '+
           '<a href="'+r.folderUrl+'" target="_blank">Folder</a>' +
           (r.rekapError ? '<br><br><span style="color:#c00">PDF tersimpan, tetapi rekap spreadsheet gagal: '+r.rekapError+'</span>' : '<br><br>Data sudah dicatat di spreadsheet rekap.');
+        h.scrollIntoView({behavior:'smooth',block:'center'});
       };
       var onFail=function(e){
         b.disabled=false; b.textContent='Buat PDF'; status(''); alert('Gagal: '+(e && e.message ? e.message : e));
       };
 
       if(typeof google!=='undefined' && google.script && google.script.run){
-        // dibuka langsung dari link Apps Script
         google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail).buatPdf(d);
       } else {
-        // dibuka dari hosting luar (mis. GitHub Pages) -> kirim ke Web App Apps Script
-        if(!WEBAPP_URL || WEBAPP_URL.indexOf('script.google.com')<0){ onFail(new Error('WEBAPP_URL belum diisi. Isi dengan URL Web App (berakhiran /exec) di bagian atas script Index.html.')); return; }
         fetch(WEBAPP_URL,{ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d) })
           .then(function(r){ return r.json(); })
           .then(function(r){ if(r.ok) onOk(r); else onFail(new Error(r.error||'Terjadi kesalahan di server')); })
-          .catch(onFail);
+          .catch(function(e){
+            var m=String(e && e.message || e);
+            if(/failed to fetch|networkerror|load failed/i.test(m)){
+              m='Tidak bisa terhubung ke server Apps Script (Failed to fetch). Kemungkinan: (1) Code.gs terbaru dengan doPost belum di-deploy sebagai New version, (2) akses deployment bukan "Anyone", atau (3) total lampiran terlalu besar. Coba kirim tanpa lampiran untuk memeriksa.';
+            }
+            onFail(new Error(m));
+          });
       }
     }catch(e){
       b.disabled=false; b.textContent='Buat PDF'; status(''); alert(e.message);
