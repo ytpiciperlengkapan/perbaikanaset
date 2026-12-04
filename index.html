@@ -94,6 +94,9 @@
 
 <script>
   // ---------- util ----------
+  // URL Web App Apps Script (hasil Deploy, berakhiran /exec). Wajib diisi bila halaman ini di-hosting di luar Apps Script (GitHub Pages dll).
+  var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxFcmdh1WVf-T9OeKt0BEMMvzZOHSarY6VxYGT2UvbWtDfRNmdldwS7NjuVxSzdmqSy/exec';
+
   function $(id){ return document.getElementById(id); }
   function fmt(v){ if(!v) return ''; var p=v.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
   function radio(n){ var e=document.querySelector('input[name="'+n+'"]:checked'); return e?e.value:''; }
@@ -265,20 +268,30 @@
         files:{ foto:foto, sketsa:sket, video:video }
       };
       status('Mengunggah & membuat PDF...');
-      google.script.run
-        .withSuccessHandler(function(r){
-          b.disabled=false; b.textContent='Buat PDF'; status('');
-          var h=$('hasil'); h.style.display='block';
-          h.innerHTML='Nomor permintaan: <b>'+r.nomor+'</b><br>PDF berhasil dibuat: <b>'+r.name+'</b><br><br>'+
-            '<a href="'+r.url+'" target="_blank">Buka PDF</a> &nbsp;|&nbsp; '+
-            '<a href="'+r.downloadUrl+'" target="_blank">Download PDF</a> &nbsp;|&nbsp; '+
-            '<a href="'+r.folderUrl+'" target="_blank">Folder</a>' +
-            (r.rekapError ? '<br><br><span style="color:#c00">PDF tersimpan, tetapi rekap spreadsheet gagal: '+r.rekapError+'</span>' : '<br><br>Data sudah dicatat di spreadsheet rekap.');
-        })
-        .withFailureHandler(function(e){
-          b.disabled=false; b.textContent='Buat PDF'; status(''); alert('Gagal: '+e.message);
-        })
-        .buatPdf(d);
+      var onOk=function(r){
+        b.disabled=false; b.textContent='Buat PDF'; status('');
+        var h=$('hasil'); h.style.display='block';
+        h.innerHTML='Nomor permintaan: <b>'+r.nomor+'</b><br>PDF berhasil dibuat: <b>'+r.name+'</b><br><br>'+
+          '<a href="'+r.url+'" target="_blank">Buka PDF</a> &nbsp;|&nbsp; '+
+          '<a href="'+r.downloadUrl+'" target="_blank">Download PDF</a> &nbsp;|&nbsp; '+
+          '<a href="'+r.folderUrl+'" target="_blank">Folder</a>' +
+          (r.rekapError ? '<br><br><span style="color:#c00">PDF tersimpan, tetapi rekap spreadsheet gagal: '+r.rekapError+'</span>' : '<br><br>Data sudah dicatat di spreadsheet rekap.');
+      };
+      var onFail=function(e){
+        b.disabled=false; b.textContent='Buat PDF'; status(''); alert('Gagal: '+(e && e.message ? e.message : e));
+      };
+
+      if(typeof google!=='undefined' && google.script && google.script.run){
+        // dibuka langsung dari link Apps Script
+        google.script.run.withSuccessHandler(onOk).withFailureHandler(onFail).buatPdf(d);
+      } else {
+        // dibuka dari hosting luar (mis. GitHub Pages) -> kirim ke Web App Apps Script
+        if(!WEBAPP_URL || WEBAPP_URL.indexOf('script.google.com')<0){ onFail(new Error('WEBAPP_URL belum diisi. Isi dengan URL Web App (berakhiran /exec) di bagian atas script Index.html.')); return; }
+        fetch(WEBAPP_URL,{ method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(d) })
+          .then(function(r){ return r.json(); })
+          .then(function(r){ if(r.ok) onOk(r); else onFail(new Error(r.error||'Terjadi kesalahan di server')); })
+          .catch(onFail);
+      }
     }catch(e){
       b.disabled=false; b.textContent='Buat PDF'; status(''); alert(e.message);
     }
